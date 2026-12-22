@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMP.V — Szkolny Serwer Minecraft SP5</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090b14;
+            --bg-secondary: #111528;
+            --card-bg: rgba(17, 21, 40, 0.88);
+            --card-border: rgba(123, 140, 255, 0.28);
+            --accent-light: #e0e7ff;
+            --accent-main: #7b8cff;
+            --accent-deep: #4f63f5;
+            --accent-glow: rgba(99, 118, 255, 0.35);
+            --text-main: #f1f5ff;
+            --text-muted: #9aa4c7;
+            --discord: #5865F2;
+            --discord-hover: #4752c4;
+            --whatsapp: #25D366;
+            --whatsapp-hover: #1ebe57;
+            --warning: #fb923c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(79, 99, 245, 0.18) 0%, transparent 42%),
+                radial-gradient(circle at 82% 85%, rgba(123, 140, 255, 0.14) 0%, transparent 45%),
+                linear-gradient(rgba(123, 140, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(123, 140, 255, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.65),
+                0 0 40px rgba(79, 99, 245, 0.12);
+            backdrop-filter: blur(14px);
+            position: relative;
+        }
+
+        /* Subtelna górna linia gradientowa w kolorach logo */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #e0e7ff 0%, #8ea2ff 50%, #4f63f5 100%);
+            z-index: 2;
+        }
+
+        .banner-wrapper {
+            width: 100%;
+            padding: 24px 0 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(123, 140, 255, 0.16) 0%, transparent 70%);
+        }
+
+        .banner-wrapper img {
+            max-width: 440px;
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 10px 24px rgba(79, 99, 245, 0.45));
+            animation: float 4.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .content {
+            padding: 10px 32px 32px;
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(251, 146, 60, 0.12);
+            border: 1px solid rgba(251, 146, 60, 0.35);
+            color: var(--warning);
+            padding: 6px 15px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 18px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--warning);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--warning);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        h1 {
+            font-family: 'Silkscreen', 'Lexend', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 18px rgba(123, 140, 255, 0.25);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 26px;
+        }
+
+        /* Sekcja IP i wersji */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(123, 140, 255, 0.22);
+            border-radius: 14px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .info-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #eef2ff, #93a5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .copy-ip-btn {
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .copy-ip-btn:hover {
+            background: rgba(123, 140, 255, 0.11);
+            border-color: rgba(123, 140, 255, 0.65);
+            box-shadow: 0 0 20px rgba(79, 99, 245, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .copy-ip-btn:active {
+            transform: translateY(0px);
+        }
+
+        .copy-hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Przyciski społeczności */
+        .links-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.94rem;
+            transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .social-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .social-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-align: center;
+            letter-spacing: 0.2px;
+        }
+
+        .social-hint strong {
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        .btn-discord {
+            background: linear-gradient(135deg, #6370f8 0%, #4b57e0 100%);
+            box-shadow: 0 8px 22px rgba(88, 101, 242, 0.32);
+        }
+
+        .btn-discord:hover {
+            box-shadow: 0 10px 26px rgba(88, 101, 242, 0.48);
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25d366 0%, #16a34a 100%);
+            box-shadow: 0 8px 22px rgba(37, 211, 102, 0.24);
+        }
+
+        .btn-whatsapp:hover {
+            box-shadow: 0 10px 26px rgba(37, 211, 102, 0.38);
+        }
+
+        .notice-box {
+            background: rgba(123, 140, 255, 0.06);
+            border: 1px solid rgba(123, 140, 255, 0.18);
+            border-left: 3px solid var(--accent-main);
+            border-radius: 10px;
+            padding: 13px 16px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: left;
+            margin-bottom: 26px;
+            line-height: 1.55;
+        }
+
+        .notice-box strong {
+            color: var(--accent-light);
+        }
+
+        /* Stopka */
+        .footer {
+            border-top: 1px solid rgba(123, 140, 255, 0.14);
+            padding-top: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* Powiadomienie o skopiowaniu */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: linear-gradient(135deg, #7b8cff, #4f63f5);
+            color: #ffffff;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            box-shadow: 0 10px 28px rgba(79, 99, 245, 0.5);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 540px) {
+            .info-grid, .links-grid {
+                grid-template-columns: 1fr;
+            }
+            .content {
+                padding: 10px 20px 24px;
+            }
+            h1 {
+                font-size: 1.25rem;
+            }
+            .footer {
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="container">
+        <div class="banner-wrapper">
+            <img src="images/image2-logo.png" alt="Logo SMP.V" onerror="this.style.display='none'">
+        </div>
+
+        <div class="content">
+            <div class="status-badge">
+                <span class="dot"></span>
+                <span>Start wkrótce &bull; Serwer offline</span>
+            </div>
+
+            <h1>SZKOLNY SERWER MINECRAFT</h1>
+            <p class="subtitle">Data startu: nieokreślona &bull; Wszystkie informacje na grupach</p>
+
+            <div class="info-grid">
+                <button class="info-card copy-ip-btn" onclick="copyIP()" type="button" title="Kliknij, aby skopiować IP">
+                    <span class="info-label">Adres IP</span>
+                    <span class="info-value" id="server-ip">smpv.pl</span>
+                    <span class="copy-hint">Kliknij, aby skopiować</span>
+                </button>
+
+                <div class="info-card">
+                    <span class="info-label">Wersja gry</span>
+                    <span class="info-value">26.3</span>
+                    <span class="copy-hint">Java Edition</span>
+                </div>
+            </div>
+
+            <div class="links-grid">
+                <div class="social-col">
+                    <a href="https://discord.gg/c34FcbzGTX" target="_blank" rel="noopener noreferrer" class="social-btn btn-discord">
+                        <span>Serwer Discord</span>
+                    </a>
+                    <span class="social-hint">Invite: <strong>discord.gg/c34FcbzGTX</strong></span>
+                </div>
+                <div class="social-col">
+                    <a href="https://chat.whatsapp.com/BPgMsRiAi5C9YsqoadrBOF" target="_blank" rel="noopener noreferrer" class="social-btn btn-whatsapp">
+                        <span>Grupa WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="notice-box">
+                <strong>Uwaga:</strong> Obecnie nie można jeszcze połączyć się z serwerem. Dołącz na Discorda lub grupę WhatsApp, żeby nie przegapić daty startu i ogłoszeń!
+            </div>
+
+            <footer class="footer">
+                <span>Administrator / Deweloper: <strong>Piotr Machała 8B</strong></span>
+                <span>Samorząd Uczniowski SP5</span>
+            </footer>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">Skopiowano IP: smpv.pl</div>
+
+    <script>
+        function copyIP() {
+            const ip = document.getElementById('server-ip').innerText;
+            navigator.clipboard.writeText(ip).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2200);
+            }).catch(() => {
+                alert('Adres IP serwera: ' + ip);
+            });
+        }
+    </script>
+</body>
+</html>
